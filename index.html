@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Sinh viên</title>
+</head>
+<body>
+
+    <h2>Nhập thông tin sinh viên</h2>
+    <form id="studentForm">
+        <input type="text" id="maSV" placeholder="Mã SV" required>
+        <input type="text" id="hoTen" placeholder="Họ và tên" required>
+        <input type="date" id="ngaySinh" required>
+        <input type="text" id="lopHoc" placeholder="Lớp học" required>
+        <input type="number" id="gpa" placeholder="Điểm GPA" step="0.1" min="0" max="4" required>
+        <button type="button" onclick="addStudent()">Thêm sinh viên</button>
+    </form>
+
+    <h2>Danh sách sinh viên</h2>
+    <table border="1" id="studentTable">
+        <thead>
+            <tr>
+                <th>Mã SV</th>
+                <th>Họ tên</th>
+                <th>Ngày sinh</th>
+                <th>Lớp</th>
+                <th>GPA</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <div id="editModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5);">
+        <div style="background:white; margin:10% auto; padding:20px; width:300px; border-radius:8px;">
+            <h3>Cập nhật sinh viên</h3>
+            <input type="hidden" id="editIndex">
+            Họ tên: <input type="text" id="editHoTen"><br><br>
+            Ngày sinh: <input type="date" id="editNgaySinh"><br><br>
+            Lớp: <input type="text" id="editLop"><br><br>
+            GPA: <input type="number" id="editGPA" step="0.1"><br><br>
+            <button onclick="saveUpdate()">Lưu thay đổi</button>
+            <button onclick="closeModal()">Hủy</button>
+        </div>
+    </div>
+
+    <script>
+        class SinhVien {
+            constructor(maSV, hoTen, ngaySinh, lopHoc, gpa) {
+                this.maSV = maSV;
+                this.hoTen = hoTen;
+                this.ngaySinh = ngaySinh;
+                this.lopHoc = lopHoc;
+                this.gpa = gpa;
+            }
+
+            updateInfo(hoTen, ngaySinh, lopHoc, gpa) {
+                this.hoTen = hoTen;
+                this.ngaySinh = ngaySinh;
+                this.lopHoc = lopHoc;
+                this.gpa = gpa;
+            }
+        }
+
+        let dsSinhVien = [];
+
+        function addStudent() {
+            const maSV = document.getElementById('maSV').value;
+            const hoTen = document.getElementById('hoTen').value;
+            const ngaySinh = document.getElementById('ngaySinh').value;
+            const lopHoc = document.getElementById('lopHoc').value;
+            const gpa = document.getElementById('gpa').value;
+
+            if (!maSV.trim() || !hoTen.trim()) {
+                alert("Mã SV và Họ tên không được để trống");
+                return;
+            }
+
+            let regex = /\d/;
+            if (regex.test(hoTen)) {
+                alert("Họ tên không hợp lệ")
+                return;
+            }
+
+            let year = new Date(document.getElementById('ngaySinh').value).getFullYear()
+            if (year > 2026 || year < 1990){
+                alert("Năm không hợp lệ");
+                return;
+            }
+
+            if(maSV && hoTen) {
+                const sv = new SinhVien(maSV, hoTen, ngaySinh, lopHoc, gpa);
+                dsSinhVien.push(sv);
+                renderTable();
+                document.getElementById('studentForm').reset();
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.querySelector('#studentTable tbody');
+            tbody.innerHTML = '';
+
+            dsSinhVien.forEach((sv, index) => {
+                const row = `<tr>
+                    <td>${sv.maSV}</td>
+                    <td>${sv.hoTen}</td>
+                    <td>${sv.ngaySinh}</td>
+                    <td>${sv.lopHoc}</td>
+                    <td>${sv.gpa}</td>
+                    <td>
+                        <button onclick="editStudent(${index})">Cập nhật</button>
+                        <button onclick="removeStudent(${index})">Xóa</button>
+                    </td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function editStudent(index) {
+            const sv = dsSinhVien[index];
+            
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editHoTen').value = sv.hoTen;
+            document.getElementById('editNgaySinh').value = sv.ngaySinh;
+            document.getElementById('editLop').value = sv.lopHoc;
+            document.getElementById('editGPA').value = sv.gpa;
+
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function saveUpdate() {
+            const index = document.getElementById('editIndex').value;
+            const sv = dsSinhVien[index];
+
+            const newHoTen = document.getElementById('editHoTen').value;
+            const newNgaySinh = document.getElementById('editNgaySinh').value;
+            const newLop = document.getElementById('editLop').value;
+            const newGPA = document.getElementById('editGPA').value;
+
+            sv.updateInfo(newHoTen, newNgaySinh, newLop, newGPA);
+
+            renderTable();
+            closeModal();
+        }
+
+        function removeStudent(index) {
+            dsSinhVien.splice(index, 1);
+            renderTable();
+        }
+    </script>
+
+</body>
+</html>
